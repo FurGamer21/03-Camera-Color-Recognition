@@ -1,15 +1,16 @@
-# Separate ESP-IDF-Unity-Test-App
+# Klassifikator-Hosttest
 
-Noch keine Testfaelle vorhanden. Testdateien mit TEST_CASE in
-../components/<modul>/test/ hinzufuegen und dort per idf_component_register
-registrieren (REQUIRES unity <modul>). Der Test-Runner ist vorbereitet.
+Die unter host/ liegende Testsuite baut den echten color.c ohne ESP32.
+24 RGB-Anker pruefen die gewaehlten Regeln, nicht reale Farbgenauigkeit.
+Zusaetzlich: zentrale ROI, uneindeutige 50/50-Mischung, ungueltige Argumente.
+Assertions bleiben auch im Release-Build aktiv.
 
-In einer ESP-IDF-Shell aus firmware/test/ ausfuehren:
 ```powershell
-idf.py set-target esp32 # an den tatsaechlichen SoC anpassen
-idf.py build
-idf.py -p COMx flash monitor
+cmake -S firmware/test/host -B tmp/host-debug -G Ninja -DCMAKE_BUILD_TYPE=Debug
+cmake --build tmp/host-debug
+ctest --test-dir tmp/host-debug --output-on-failure
 ```
-Die Test-App ersetzt beim Flashen die normale Firmware. Im seriellen Unity-Menue
-Tests auswaehlen; danach bei Bedarf die normale Firmware erneut flashen.
-Die normale Anwendung aus firmware/ und die Test-App haben getrennte Build-Ordner.
+
+Mit -DCMAKE_BUILD_TYPE=Release und einem separaten Buildordner wiederholen.
+Die separate ESP-IDF-Unity-App im uebergeordneten Verzeichnis ist nur ein
+unbenutztes Vorlagengeruest; sie ist kein Testnachweis fuer dieses Projekt.

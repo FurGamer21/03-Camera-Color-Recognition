@@ -1,1 +1,6 @@
-Reference,Part,Quantity,Value,Notes
+Reference,Part,Quantity,Notes
+U1,NodeMCU ESP-32S V1.1,1,ESP32 4MB Flash
+EXT1,SunFounder Kameraerweiterung,1,24-poliger Kameraanschluss
+CAM1,OV3660 Kameramodul,1,Modulaufdruck und erkannte PID 0x3660
+USB1,USB-Datenkabel,1,Direkt am ESP32
+PC1,Windows-PC,1,Livefenster ueber USB-UART
