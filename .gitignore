@@ -1,0 +1,25 @@
+# ESP-IDF generated outputs (also nested test applications)
+**/build/
+**/managed_components/
+**/sdkconfig
+**/sdkconfig.old
+# Keep sdkconfig.defaults and dependencies.lock under version control
+.espressif/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.idea/
+.vscode/
+Thumbs.db
+Desktop.ini
+.DS_Store
+*.log
+# Local credentials and signing material
+.env
+.env.*
+!.env.example
+secrets/
+*.key
+*.pem
