@@ -51,3 +51,28 @@ Pruefung 22 Bilder mit 4,67 fps und Kamera-Saettigung +1. Kein Pythonfehler
 im Startprotokoll. Hostklassifikator blieb unveraendert. Alte capture.py
 und monitor_color.py dienen dem historischen Textprotokoll; aktuell
 ausschliesslich tools/live_view.py fuer das neue binaere Protokoll nutzen.
+
+## Zwei Puffer und erweitertes Einstellmenue
+
+Zwei JPEG-Puffer in internem RAM, CAMERA_GRAB_LATEST und 1 Tick Pause.
+Gleiche 320x240-Aufloesung und initial Qualitaetswert 20; live etwa 6-7 fps
+gemessen (vorher 4,7). 60 fps wurden nicht erreicht. USB-UART bleibt bei
+921600 Baud; bei 8N1 theoretisch hoechstens 92160 Nutzbytes/s vor Protokoll.
+
+Neue Sensorregler: Saettigung -4..4, Schaerfung -3..3, Helligkeit -3..3,
+Kontrast -3..3, Rauschfilter 0..8, JPEG-Qualitaetswert 10..40, Weissabgleich
+Auto/Sonne/Wolken/Buerolicht/Warmlicht, automatische Belichtung, Spiegeln
+und vertikales Spiegeln. Es handelt sich nicht um Autofokus.
+
+Zusaetzlicher digitaler Saettigungsfaktor 100..250 Prozent wird vor der
+Klassifikation auf dem ESP32 und fuer das sichtbare JPEG am PC angewandt.
+Beide verwenden eine Luminanzmischung, aber Skalierung und Rundung sind
+nicht bitidentisch. Er kann Grau-/Pastelltrennung veraendern und Clipping
+verursachen; er ersetzt keine Farbreferenzkalibrierung.
+
+Kontrollen werden als SET key value gesendet, Firmware validiert Bereiche
+und antwortet ACK key value result. GUI fasst schnelle Reglerbewegungen
+zusammen. Im UI geprueft: digitaler Faktor 145 und Schaerfung +1; Kamera
+bestaetigte ACK sharpness 1 0. Darstellungs- und Registerwirkung sind damit
+geprueft, nicht die Genauigkeit aller 24 Farbgruppen unter allen Reglern.
+Build, Python-Syntaxpruefung und Flash-Hashpruefung bestanden.
