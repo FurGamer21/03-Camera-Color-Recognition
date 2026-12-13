@@ -51,9 +51,20 @@ void app_main(void)
             if(decoded!=ESP_OK)ESP_LOGW("color","DECODE_FAILED %s",esp_err_to_name(decoded));
             printf("COLOR %u name=%s candidate=%s agreement=%u%% stable=%u\n",++sequence,
                    color_name(streak>=3?current:COLOR_UNKNOWN),color_name(current),agreement,streak);
-            if(sequence%10==0) {
-                ESP_LOGI("color","Point at one colored object: fill central half of the image.");
+            // Same sequence number pairs this JPEG with its color result on the PC.
+            printf("JPEG_BEGIN %u %u %u %u\n",sequence,(unsigned)frame->len,
+                   (unsigned)frame->width,(unsigned)frame->height);
+            const char digits[]="0123456789abcdef";
+            char hex[129];
+            for(size_t offset=0;offset<frame->len;offset+=64) {
+                size_t n=frame->len-offset;if(n>64)n=64;
+                for(size_t i=0;i<n;++i) {
+                    unsigned byte=frame->buf[offset+i];
+                    hex[2*i]=digits[byte>>4];hex[2*i+1]=digits[byte&15];
+                }
+                hex[2*n]=0;printf("JPEG_DATA %s\n",hex);
             }
+            printf("JPEG_END %u\n",sequence);
             fflush(stdout);
             esp_camera_fb_return(frame);
         }

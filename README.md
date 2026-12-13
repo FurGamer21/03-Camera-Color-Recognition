@@ -26,3 +26,11 @@ im Repository https://github.com/sunfounder/esp32-starter-kit
 - Reale Objekte mit bekannten Farben testen und Schwellen abstimmen.
 - LCD auf kameraunabhaengige GPIOs legen, elektrische Pegel klaeren.
 - Erkennungsrate der 24 Farbgruppen unter definiertem Licht pruefen.
+
+## Liveansicht
+
+Mit Python, tkinter, Pillow und pyserial: python tools/live_view.py.
+Das Fenster liest COM4 bei 115200 Baud, zeigt JPEG und Farbname mit gleicher
+Bildnummer sowie den zentralen Pruefbereich. Schliessen gibt den Port frei.
+Keine Cloud, kein WLAN. Lokale Diagnosebilder unter tmp/camera-live sind
+unversioniert. Waehrend das Fenster offen ist, keinen zweiten Monitor starten.

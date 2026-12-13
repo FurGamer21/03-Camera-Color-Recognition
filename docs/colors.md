@@ -27,3 +27,8 @@ Hosttest: test_color.c gegen originalen color.c mit C11 und
 -Wall -Wextra -Werror gebaut; 24 RGB-Anker sowie mittlere Region,
 50/50-Mischung und ungueltige Argumente bestanden. Das prueft die
 Implementierung, nicht die Klassifikationsguete an echten Objekten.
+
+Livefenster am 13.12.2026: 10 aufeinanderfolgende Bilder mit zugeordnetem
+Farbergebnis dargestellt, keine Python-Fehler im Startprotokoll. Graue
+Bildmitte visuell bestaetigt. Der blaue Testgegenstand wurde vorher als Grau
+erkannt; Farbwiedergabe und Beleuchtung sind weiterhin zu untersuchen.
