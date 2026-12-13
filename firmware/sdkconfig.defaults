@@ -1,1 +1,4 @@
-# Gemeinsame, absichtlich gesetzte ESP-IDF-Konfiguration hier versionieren.
+CONFIG_IDF_TARGET="esp32"
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+CONFIG_FREERTOS_HZ=1000
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=8192

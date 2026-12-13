@@ -1,1 +1,1 @@
-idf_component_register(SRCS "main.c" INCLUDE_DIRS "." PRIV_REQUIRES log)
+idf_component_register(SRCS "main.c" INCLUDE_DIRS "." PRIV_REQUIRES esp32-camera log freertos)

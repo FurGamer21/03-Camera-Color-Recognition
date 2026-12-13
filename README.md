@@ -1,26 +1,28 @@
-# 03-Camera-Color-Recognition
+# 03 - Camera Color Recognition
 
-ESP-IDF-Projektgeruest. Board, ESP-IDF-Version und Pinbelegung sind noch festzulegen.
-Die Start-Firmware schreibt nur eine Meldung; sie steuert keine GPIOs an.
+Ziel: 24 benannte Farbgruppen in einem mittleren Bildbereich erkennen und
+auf LCD1602 anzeigen. Aktuelle Stufe: OV3660-Kameratest ueber USB-UART;
+noch keine Farberkennung und kein LCD angeschlossen.
 
-## Struktur
-- docs/: Anforderungen, Entscheidungen, Testprotokoll und Aenderungsprotokoll
-- hardware/: Schaltplan, Pinbelegung, Stueckliste, Datenblaetter und Fotos
-- firmware/: eigenstaendiges ESP-IDF-Projekt mit main/, components/ und test/
+Board: NodeMCU ESP-32S V1.1 auf SunFounder Kameraerweiterung.
+Sensoraufdruck: OV3660 (Fotos IMG_0915.JPG / IMG_0917.JPG).
+USB direkt am ESP32, Power Pack beim ersten Test getrennt.
 
-## Build und Flash
-In einer aktivierten ESP-IDF-Shell:
-```powershell
-cd firmware
-idf.py set-target esp32 # erst exaktes Board/SoC pruefen
-idf.py menuconfig
-idf.py build
-idf.py -p COMx flash monitor
-```
-COMx durch den echten Port ersetzen. Vor dem Flashen hardware/pinout.md ausfuellen.
-Die tatsaechlich verwendete SDK-Version in docs/environment.md eintragen.
+Fertiger Kameratreiber: espressif/esp32-camera, Version in
+firmware/dependencies.lock. Eigene Anwendung in C, ESP-IDF 6.1.1.
+QVGA-JPEG (320x240), ein Puffer in internem RAM, kein WLAN.
+Der Test uebertraegt JPEGs als Hexdaten ueber UART 115200 zur visuellen Kontrolle.
+Er ersetzt die bisherige Sensorfirmware auf dem Board; Projekt 02 bleibt erhalten.
 
-## Versionierung
-Dieses Verzeichnis ist ein eigenes Git-Repository. Siehe ../CONVENTIONS.md
-(bei Projekten direkt unter Embedded-Projects). Kleine abgeschlossene Aenderungen
-committen; getestete Releases mit annotierten Tags v0.1.0, v0.2.0, v1.0.0 markieren.
+Hauptreferenz:
+https://docs.sunfounder.com/projects/esp32-starter-kit/de/latest/arduino/iot_projects/ar_iot_camera_web.html
+Treiber: https://github.com/espressif/esp32-camera
+SunFounder-Belegung: c/codes/iot_2_camera_server/board_config.h und camera_pins.h
+im Repository https://github.com/sunfounder/esp32-starter-kit
+
+## Noch offen
+
+- Kamerasensor erkennen und drei vollstaendige JPEGs empfangen.
+- Bildinhalt, Belichtung und Orientierung kontrollieren.
+- LCD auf kameraunabhaengige GPIOs legen, elektrische Pegel klaeren.
+- 24 Farbgruppen entwickeln und am realen Aufbau testen.
