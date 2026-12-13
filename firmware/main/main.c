@@ -1,4 +1,7 @@
 #include <stdio.h>
+#include <stdlib.h>
+#include "color.h"
+#include "jpeg_decoder.h"
 #include "esp_camera.h"
 #include "esp_log.h"
 #include "freertos/FreeRTOS.h"
@@ -26,27 +29,34 @@ void app_main(void)
     sensor_t *sensor=esp_camera_sensor_get();
     ESP_LOGI("camera_test","CAMERA_READY PID=0x%04x",sensor->id.PID);
     vTaskDelay(pdMS_TO_TICKS(2000));
-    unsigned sequence=0;
+    unsigned sequence=0,previous=COLOR_UNKNOWN,streak=0;
+    uint8_t *rgb=malloc(80*60*3);
+    if(!rgb) { ESP_LOGE("color","RGB allocation failed");return; }
     for(;;) {
         camera_fb_t *frame=esp_camera_fb_get();
         if(!frame) { ESP_LOGE("camera_test","FRAME_FAILED"); }
         else {
-            printf("JPEG_BEGIN %u %u %u %u\n",++sequence,(unsigned)frame->len,
-                   (unsigned)frame->width,(unsigned)frame->height);
-            char hex[129];
-            const char digits[]="0123456789abcdef";
-            for(size_t offset=0;offset<frame->len;offset+=64) {
-                size_t n=frame->len-offset;
-                if(n>64) n=64;
-                for(size_t i=0;i<n;++i) {
-                    unsigned byte=frame->buf[offset+i];
-                    hex[2*i]=digits[byte>>4];hex[2*i+1]=digits[byte&15];
-                }
-                hex[2*n]=0;printf("JPEG_DATA %s\n",hex);
+            esp_jpeg_image_cfg_t decode={
+                .indata=frame->buf,.indata_size=frame->len,
+                .outbuf=rgb,.outbuf_size=80*60*3,
+                .out_format=JPEG_IMAGE_FORMAT_RGB888,.out_scale=JPEG_IMAGE_SCALE_1_4,
+            };
+            esp_jpeg_image_output_t info={0};
+            unsigned agreement=0,current=COLOR_UNKNOWN;
+            esp_err_t decoded=esp_jpeg_decode(&decode,&info);
+            if(decoded==ESP_OK && info.width==80 && info.height==60)
+                current=color_center(rgb,info.width,info.height,&agreement);
+            if(current==previous) { if(streak<3)++streak; }
+            else {previous=current;streak=1;}
+            if(decoded!=ESP_OK)ESP_LOGW("color","DECODE_FAILED %s",esp_err_to_name(decoded));
+            printf("COLOR %u name=%s candidate=%s agreement=%u%% stable=%u\n",++sequence,
+                   color_name(streak>=3?current:COLOR_UNKNOWN),color_name(current),agreement,streak);
+            if(sequence%10==0) {
+                ESP_LOGI("color","Point at one colored object: fill central half of the image.");
             }
-            printf("JPEG_END %u\n",sequence);fflush(stdout);
+            fflush(stdout);
             esp_camera_fb_return(frame);
         }
-        vTaskDelay(pdMS_TO_TICKS(3000));
+        vTaskDelay(pdMS_TO_TICKS(500));
     }
 }

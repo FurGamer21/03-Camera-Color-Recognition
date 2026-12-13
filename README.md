@@ -1,8 +1,8 @@
 # 03 - Camera Color Recognition
 
 Ziel: 24 benannte Farbgruppen in einem mittleren Bildbereich erkennen und
-auf LCD1602 anzeigen. Aktuelle Stufe: OV3660-Kameratest ueber USB-UART;
-noch keine Farberkennung und kein LCD angeschlossen.
+auf LCD1602 anzeigen. Aktuelle Stufe: 24-Farben-Prototyp ueber USB-UART;
+noch kein LCD angeschlossen. Details: [Farberkennung](docs/colors.md).
 
 Board: NodeMCU ESP-32S V1.1 auf SunFounder Kameraerweiterung.
 Sensoraufdruck: OV3660 (Fotos IMG_0915.JPG / IMG_0917.JPG).
@@ -11,7 +11,8 @@ USB direkt am ESP32, Power Pack beim ersten Test getrennt.
 Fertiger Kameratreiber: espressif/esp32-camera, Version in
 firmware/dependencies.lock. Eigene Anwendung in C, ESP-IDF 6.1.1.
 QVGA-JPEG (320x240), ein Puffer in internem RAM, kein WLAN.
-Der Test uebertraegt JPEGs als Hexdaten ueber UART 115200 zur visuellen Kontrolle.
+Der initiale Kameratest uebertrug JPEGs als Hexdaten zur visuellen Kontrolle.
+Die aktuelle Firmware dekodiert JPEGs und sendet Farbnamen ueber UART 115200.
 Er ersetzt die bisherige Sensorfirmware auf dem Board; Projekt 02 bleibt erhalten.
 
 Hauptreferenz:
@@ -22,7 +23,6 @@ im Repository https://github.com/sunfounder/esp32-starter-kit
 
 ## Noch offen
 
-- Kamerasensor erkennen und drei vollstaendige JPEGs empfangen.
-- Bildinhalt, Belichtung und Orientierung kontrollieren.
+- Reale Objekte mit bekannten Farben testen und Schwellen abstimmen.
 - LCD auf kameraunabhaengige GPIOs legen, elektrische Pegel klaeren.
-- 24 Farbgruppen entwickeln und am realen Aufbau testen.
+- Erkennungsrate der 24 Farbgruppen unter definiertem Licht pruefen.
