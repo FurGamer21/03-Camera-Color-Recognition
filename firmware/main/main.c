@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include "driver/uart.h"
 #include "color.h"
 #include "jpeg_decoder.h"
 #include "esp_camera.h"
@@ -27,12 +28,31 @@ void app_main(void)
         return;
     }
     sensor_t *sensor=esp_camera_sensor_get();
+    ESP_ERROR_CHECK(uart_driver_install(UART_NUM_0,256,0,0,NULL,0));
+    fflush(stdout);
+    ESP_ERROR_CHECK(uart_set_baudrate(UART_NUM_0,921600));
+    int saturation=1;
+    if(sensor->set_saturation(sensor,saturation)!=0)saturation=0;
     ESP_LOGI("camera_test","CAMERA_READY PID=0x%04x",sensor->id.PID);
     vTaskDelay(pdMS_TO_TICKS(2000));
     unsigned sequence=0,previous=COLOR_UNKNOWN,streak=0;
     uint8_t *rgb=malloc(80*60*3);
     if(!rgb) { ESP_LOGE("color","RGB allocation failed");return; }
+    char command[32];unsigned used=0;
     for(;;) {
+        uint8_t input;
+        while(uart_read_bytes(UART_NUM_0,&input,1,0)>0) {
+            if(input=='\n') {
+                command[used]=0;int requested;
+                if(sscanf(command,"SAT %d",&requested)==1 && requested>=-4 && requested<=4) {
+                    if(sensor->set_saturation(sensor,requested)==0) {
+                        saturation=requested;previous=COLOR_UNKNOWN;streak=0;
+                    }
+                }
+                used=0;
+            } else if(used<sizeof(command)-1)command[used++]=(char)input;
+            else used=0;
+        }
         camera_fb_t *frame=esp_camera_fb_get();
         if(!frame) { ESP_LOGE("camera_test","FRAME_FAILED"); }
         else {
@@ -49,25 +69,16 @@ void app_main(void)
             if(current==previous) { if(streak<3)++streak; }
             else {previous=current;streak=1;}
             if(decoded!=ESP_OK)ESP_LOGW("color","DECODE_FAILED %s",esp_err_to_name(decoded));
-            printf("COLOR %u name=%s candidate=%s agreement=%u%% stable=%u\n",++sequence,
-                   color_name(streak>=3?current:COLOR_UNKNOWN),color_name(current),agreement,streak);
-            // Same sequence number pairs this JPEG with its color result on the PC.
-            printf("JPEG_BEGIN %u %u %u %u\n",sequence,(unsigned)frame->len,
-                   (unsigned)frame->width,(unsigned)frame->height);
-            const char digits[]="0123456789abcdef";
-            char hex[129];
-            for(size_t offset=0;offset<frame->len;offset+=64) {
-                size_t n=frame->len-offset;if(n>64)n=64;
-                for(size_t i=0;i<n;++i) {
-                    unsigned byte=frame->buf[offset+i];
-                    hex[2*i]=digits[byte>>4];hex[2*i+1]=digits[byte&15];
-                }
-                hex[2*n]=0;printf("JPEG_DATA %s\n",hex);
-            }
-            printf("JPEG_END %u\n",sequence);
             fflush(stdout);
+            char header[160];
+            int length=snprintf(header,sizeof(header),"FRAME %u %u %u %u %s %s %u %u %d\n",
+                ++sequence,(unsigned)frame->len,(unsigned)frame->width,(unsigned)frame->height,
+                color_name(streak>=3?current:COLOR_UNKNOWN),color_name(current),agreement,streak,saturation);
+            uart_write_bytes(UART_NUM_0,header,length);
+            uart_write_bytes(UART_NUM_0,frame->buf,frame->len);
+            uart_write_bytes(UART_NUM_0,"\n",1);
             esp_camera_fb_return(frame);
         }
-        vTaskDelay(pdMS_TO_TICKS(500));
+        vTaskDelay(pdMS_TO_TICKS(20));
     }
 }

@@ -32,3 +32,22 @@ Livefenster am 13.12.2026: 10 aufeinanderfolgende Bilder mit zugeordnetem
 Farbergebnis dargestellt, keine Python-Fehler im Startprotokoll. Graue
 Bildmitte visuell bestaetigt. Der blaue Testgegenstand wurde vorher als Grau
 erkannt; Farbwiedergabe und Beleuchtung sind weiterhin zu untersuchen.
+
+## Fluessigere Liveansicht und Kamerasaettigung (13.12.2026)
+
+Binare JPEG-Uebertragung bei 921600 Baud ersetzt Hextext bei 115200 Baud.
+Die feste Schleifenpause wurde von 500 auf 20 ms reduziert. Aufloesung
+320x240 und JPEG-Qualitaetswert 20 bleiben gleich. Gemessen: etwa 4,7
+angezeigte Bilder/s statt zuvor etwa 0,8; szenenabhaengig, kein 30-fps-Video.
+GUI zeigt die gemessene Bildrate. Sequenznummer verbindet Bild und Farbergebnis.
+
+OV3660-Saettigung direkt im Sensor: -4 bis +4, Startwert +1, neutral 0.
+Regler sendet SAT n zur Kamera; bestaetigter Sensorwert steht im Fenster.
+Mehr Saettigung kann Pastellfarben sichtbarer machen, veraendert aber ihre
+Darstellung und Klassifikation; neue Genauigkeitsmessung erforderlich.
+
+Build und Flash-Hashpruefung bestanden; laufendes Fenster empfing bei
+Pruefung 22 Bilder mit 4,67 fps und Kamera-Saettigung +1. Kein Pythonfehler
+im Startprotokoll. Hostklassifikator blieb unveraendert. Alte capture.py
+und monitor_color.py dienen dem historischen Textprotokoll; aktuell
+ausschliesslich tools/live_view.py fuer das neue binaere Protokoll nutzen.
